@@ -28,7 +28,7 @@ export function App() {
             </button>
           ) : (
             <div className="flex items-center gap-2.5">
-              <img src="/icon.svg" alt="CryptoLab" className="w-7 h-7 rounded-lg" />
+              <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="CryptoLab" className="w-7 h-7 rounded-lg" />
               <span className="font-semibold text-base tracking-tight text-slate-900">
                 CryptoLab
               </span>

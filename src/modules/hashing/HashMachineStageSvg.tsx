@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useIsMobile } from '../../hooks/useIsMobile';
 import { hashToPaletteBlocks, simpleHashHex } from './hashHelper';
 
 interface HashMachineStageSvgProps {
@@ -14,7 +15,7 @@ function truncateLabel(text: string, maxLen = 18): string {
   return `${text.slice(0, maxLen - 1)}…`;
 }
 
-function SingleRow({
+function DesktopRow({
   text,
   y,
   tag,
@@ -32,7 +33,6 @@ function SingleRow({
 
   return (
     <g transform={`translate(0 ${y})`}>
-      {/* Input card */}
       <rect
         x="24"
         y="-30"
@@ -66,7 +66,6 @@ function SingleRow({
         {truncateLabel(text || ' ', 19)}
       </text>
 
-      {/* Arrow into hash machine */}
       <motion.line
         x1="224"
         y1="0"
@@ -80,7 +79,6 @@ function SingleRow({
       />
       <path d="M282 -5 L290 0 L282 5" fill="none" stroke="#475569" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
 
-      {/* Hash machine node */}
       <rect x="294" y="-34" width="136" height="68" rx="14" fill="#0F172A" />
       <g transform="translate(322 0)" stroke="#10B981" strokeWidth="2" strokeLinecap="round" fill="none">
         <path d="M-9 8 C-9 -2 -5 -10 0 -10 C5 -10 9 -2 9 8" />
@@ -111,7 +109,6 @@ function SingleRow({
         vaste lengte
       </text>
 
-      {/* Arrow out of hash machine */}
       <motion.line
         x1="434"
         y1="0"
@@ -125,7 +122,6 @@ function SingleRow({
       />
       <path d="M488 -5 L496 0 L488 5" fill="none" stroke="#059669" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
 
-      {/* Blocked reverse arrow when showing one-way property */}
       {showOneWay && (
         <g transform="translate(362 58)">
           <line x1="120" y1="0" x2="-120" y2="0" stroke="#E11D48" strokeWidth="1.6" strokeDasharray="4 4" />
@@ -145,7 +141,6 @@ function SingleRow({
         </g>
       )}
 
-      {/* Output fingerprint card */}
       <rect
         x="500"
         y="-34"
@@ -178,7 +173,6 @@ function SingleRow({
       >
         {hash}
       </text>
-      {/* Visual 8-block color bar */}
       <g transform="translate(516 14)">
         {blocks.map((color, idx) => (
           <motion.rect
@@ -200,6 +194,70 @@ function SingleRow({
   );
 }
 
+function MobileCard({
+  text,
+  tag,
+  showOneWay,
+  highlightDiff,
+}: {
+  text: string;
+  tag?: string;
+  showOneWay?: boolean;
+  highlightDiff?: boolean;
+}) {
+  const hash = simpleHashHex(text);
+  const blocks = hashToPaletteBlocks(hash);
+
+  return (
+    <div className="space-y-2">
+      <div
+        className={`rounded-xl bg-white border p-3 ${
+          highlightDiff ? 'border-sky-300' : 'border-slate-200'
+        }`}
+      >
+        <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+          {tag ? `${tag} · ` : ''}
+          {text.length} tekens
+        </div>
+        <div className="text-sm font-semibold text-slate-900 truncate mt-0.5">{text || ' '}</div>
+      </div>
+
+      <div className="flex items-center justify-center gap-2 text-[11px] font-semibold text-slate-600">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-3 py-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          HASH → vaste lengte
+        </span>
+        {showOneWay && (
+          <span className="inline-flex items-center rounded-full bg-rose-50 border border-rose-200 text-rose-800 px-2.5 py-1">
+            ✕ Niet terug
+          </span>
+        )}
+      </div>
+
+      <div className="rounded-xl bg-white border border-emerald-400 p-3 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
+            Vingerafdruk · 8 tekens
+          </span>
+          <span className="font-mono text-sm font-bold tracking-wider text-slate-900">{hash}</span>
+        </div>
+        <div className="grid grid-cols-8 gap-1">
+          {blocks.map((color, idx) => (
+            <motion.div
+              key={`${hash}-${idx}`}
+              initial={{ scaleY: 0.4, opacity: 0.4 }}
+              animate={{ scaleY: 1, opacity: 1 }}
+              transition={{ duration: 0.2, delay: idx * 0.02 }}
+              className="h-2.5 rounded-xs"
+              style={{ backgroundColor: color }}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function HashMachineStageSvg({
   input,
   compareInput,
@@ -207,11 +265,30 @@ export function HashMachineStageSvg({
   labelA,
   labelB,
 }: HashMachineStageSvgProps) {
+  const isMobile = useIsMobile(639);
   const isCompare = compareInput !== undefined;
+
+  if (isMobile) {
+    return (
+      <div className="stage-dot-grid p-4 space-y-4">
+        <MobileCard
+          text={input}
+          tag={labelA ?? (isCompare ? 'Invoer A' : 'Invoer')}
+          showOneWay={showOneWay}
+        />
+        {isCompare && (
+          <div className="pt-3 border-t border-slate-200/80">
+            <MobileCard text={compareInput} tag={labelB ?? 'Invoer B'} highlightDiff />
+          </div>
+        )}
+      </div>
+    );
+  }
+
   const viewBox = isCompare ? '0 0 730 220' : showOneWay ? '0 0 730 185' : '0 0 730 140';
 
   return (
-    <div className="stage-dot-grid px-2 sm:px-4 py-4">
+    <div className="stage-dot-grid px-4 py-4">
       <svg
         viewBox={viewBox}
         className="w-full h-auto block select-none"
@@ -220,11 +297,11 @@ export function HashMachineStageSvg({
       >
         {isCompare ? (
           <>
-            <SingleRow text={input} y={62} tag={labelA ?? 'INVOER A'} />
-            <SingleRow text={compareInput} y={158} tag={labelB ?? 'INVOER B'} highlightDiff />
+            <DesktopRow text={input} y={62} tag={labelA ?? 'INVOER A'} />
+            <DesktopRow text={compareInput} y={158} tag={labelB ?? 'INVOER B'} highlightDiff />
           </>
         ) : (
-          <SingleRow text={input} y={70} tag={labelA} showOneWay={showOneWay} />
+          <DesktopRow text={input} y={70} tag={labelA} showOneWay={showOneWay} />
         )}
       </svg>
     </div>

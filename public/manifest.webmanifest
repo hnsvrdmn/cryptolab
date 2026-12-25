@@ -1,15 +1,16 @@
 {
-  "name": "CryptoLab — Geheimtaal voor iedereen",
+  "name": "CryptoLab — Cryptografie helder uitgelegd",
   "short_name": "CryptoLab",
-  "description": "Leer op een simpele en visuele manier hoe asymmetrische cryptografie werkt.",
+  "description": "Leer in vijf visuele modules hoe asymmetrische, symmetrische en hybride cryptografie, hashing en digitale handtekeningen werken.",
   "lang": "nl",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#F6F8FF",
-  "theme_color": "#4f46e5",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F172A",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
